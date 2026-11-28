@@ -23,21 +23,17 @@ export class BrowserDatabaseAdapter implements DatabaseAdapter {
       // In browser, load from CDN
       const isNode = typeof process !== 'undefined' && process.versions && process.versions.node;
       
-      this.SQL = await initSqlJs(
-        isNode
-          ? {
-              // In Node.js/test environment, load from node_modules
-              locateFile: (file: string) => {
-                // Dynamically import path only in Node environment
-                const path = require('path');
-                return path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', file);
-              }
+      const sqlJsConfig = {
+        // Keep the previous sql.js default when initializing from either environment.
+        useOldExtensionFunctions: true,
+        locateFile: isNode
+          ? (file: string) => {
+              const path = require('path');
+              return path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', file);
             }
-          : {
-              // In browser, load from CDN
-              locateFile: (file: string) => `https://sql.js.org/dist/${file}`
-            }
-      );
+          : (file: string) => `https://sql.js.org/dist/${file}`,
+      };
+      this.SQL = await initSqlJs(sqlJsConfig);
 
       // Create a new database
       this.db = new this.SQL.Database();
