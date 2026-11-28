@@ -18,6 +18,11 @@ describe('DatabaseAdapter', () => {
     expect(version).toBe(0);
   });
 
+  it('preserves the legacy natural-log behavior of sql.js', async () => {
+    const [row] = await db.query<{ result: number }>('SELECT log(100) AS result');
+    expect(row.result).toBeCloseTo(Math.log(100));
+  });
+
   it('should execute INSERT and SELECT queries', async () => {
     await db.execute(`
       CREATE TABLE test (

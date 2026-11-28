@@ -57,9 +57,12 @@ export class BrowserDatabaseAdapter implements DatabaseAdapter {
 
     try {
       // Initialize sql.js
-      this.SQL = await initSqlJs({
+      const sqlJsConfig = {
+        // Preserve the previous default for legacy SQLite function semantics.
+        useOldExtensionFunctions: true,
         locateFile: (file: string) => `https://sql.js.org/dist/${file}`,
-      });
+      };
+      this.SQL = await initSqlJs(sqlJsConfig);
 
       // Try to load existing database from localStorage
       const savedDb = localStorage.getItem(`db_${this.config.name}`);
